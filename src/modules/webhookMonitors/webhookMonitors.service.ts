@@ -39,7 +39,7 @@ export interface WebhookMonitorsService {
 
 export interface WebhookMonitorsServiceDeps {
   repo: WebhookMonitorsRepository;
-  sourceData: Pick<SourceDataService, 'inspectTimestampKey'>;
+  sourceData: Pick<SourceDataService, 'inspectTimestampKey' | 'hasTimestampIndex'>;
   audit: AuditService;
   scheduler: SchedulerPort;
   incidents: MonitorIncidentsPort;
@@ -145,6 +145,13 @@ export function createWebhookMonitorsService(deps: WebhookMonitorsServiceDeps): 
       const sourceChanged =
         before.sourceCollection !== input.sourceCollection || before.timestampKey !== input.timestampKey;
       const inspection = sourceChanged ? await inspect(input) : undefined;
+      // Re-read the index on every save so an index added later clears the warning. If the Source DB
+      // cannot answer, keep the stored flag: the edit itself must not depend on it.
+      const hasIndex =
+        inspection?.hasIndex ??
+        (await sourceData
+          .hasTimestampIndex(input.sourceCollection, input.timestampKey)
+          .catch(() => undefined));
       let after: WebhookMonitor | null;
       try {
         after = await repo.update(
@@ -153,7 +160,7 @@ export function createWebhookMonitorsService(deps: WebhookMonitorsServiceDeps): 
             now: clock.now(),
             userId: toObjectId(actor.id),
             daysPerMonth,
-            ...(inspection ? { hasIndex: inspection.hasIndex } : {}),
+            ...(hasIndex === undefined ? {} : { hasIndex }),
           }),
         );
       } catch (err) {

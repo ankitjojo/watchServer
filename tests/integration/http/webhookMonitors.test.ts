@@ -173,6 +173,22 @@ describe('creating a webhook monitor (acceptance 1)', () => {
     expect(detail.text).toContain('No index starts with');
   });
 
+  it('re-checks the index on a plain edit, so an index added later clears the warning', async () => {
+    const admin = await t.loginAs(ADMIN);
+    const later = t.sourceDb.collection('later_index_webhooks');
+    await later.insertOne({ dCreatedAt: new Date() });
+    const body = form({ name: 'Index added later', sourceCollection: 'later_index_webhooks' });
+    expect((await post(admin, '/webhook-monitors/new', body)).status).toBe(303);
+    const find = () => t.db.collection(COLLECTIONS.WEBHOOK_MONITORS).findOne({ sName: 'Index added later' });
+    const id = String((await find())?.['_id']);
+    expect((await find())?.['bHasDescIndexAtSave']).toBe(false);
+
+    await later.createIndex({ dCreatedAt: -1 });
+    expect((await post(admin, `/webhook-monitors/${id}/edit`, body)).status).toBe(303);
+    expect((await find())?.['bHasDescIndexAtSave']).toBe(true);
+    expect((await admin.get(`/webhook-monitors/${id}`)).text).not.toContain('No index starts with');
+  });
+
   it('rejects a duplicate name with a 409 field error', async () => {
     const admin = await t.loginAs(ADMIN);
     const res = await post(admin, '/webhook-monitors/new', form());
