@@ -37,11 +37,13 @@ export function createFakeRecipientsRepo(): RecipientsRepository & { docs: Recip
     listDeleted: () => Promise.resolve(docs.filter((d) => d.bIsDeleted).map(toRecipient)),
     findAudience(audience) {
       const matching = live().filter((d) =>
-        audience === 'MASTERS_ONLY' ? d.eType === 'MASTER' : d.eType === 'MASTER' || d.bIsActive,
+        audience === 'MASTERS_ONLY' ? d.eType === 'MASTER' && d.bIsActive : d.bIsActive,
       );
       return Promise.resolve(matching.map(toRecipient));
     },
     countMasters: () => Promise.resolve(live().filter((d) => d.eType === 'MASTER').length),
+    countActiveMasters: () =>
+      Promise.resolve(live().filter((d) => d.eType === 'MASTER' && d.bIsActive).length),
     update(id, set) {
       const doc = find(id);
       if (!doc || doc.bIsDeleted) return Promise.resolve(null);

@@ -17,6 +17,7 @@ export interface RecipientsRepository {
   /** FR-A5: active normal recipients plus every master. Masters only for MONITOR_ERROR. */
   findAudience(audience: RecipientAudience): Promise<Recipient[]>;
   countMasters(): Promise<number>;
+  countActiveMasters(): Promise<number>;
   update(id: string, set: Partial<RecipientDoc>): Promise<Recipient | null>;
   /** Marks deleted and inactive; the document is kept. Null when it does not exist or is already deleted. */
   softDelete(id: string, at: Date, deletedBy: ObjectId): Promise<Recipient | null>;
@@ -60,12 +61,13 @@ export function createRecipientsRepository(db: Db): RecipientsRepository {
     async findAudience(audience) {
       const filter =
         audience === 'MASTERS_ONLY'
-          ? { eType: 'MASTER' as const, ...NOT_DELETED }
-          : { $or: [{ eType: 'MASTER' as const }, { bIsActive: true }], ...NOT_DELETED };
+          ? { eType: 'MASTER' as const, bIsActive: true, ...NOT_DELETED }
+          : { bIsActive: true, ...NOT_DELETED };
       const docs = await recipients.find(filter).sort({ eType: 1, sEmail: 1 }).toArray();
       return docs.map(toRecipient);
     },
     countMasters: () => recipients.countDocuments({ eType: 'MASTER', ...NOT_DELETED }),
+    countActiveMasters: () => recipients.countDocuments({ eType: 'MASTER', bIsActive: true, ...NOT_DELETED }),
     async update(id, set) {
       const doc = await recipients.findOneAndUpdate(
         { _id: new ObjectId(id), ...NOT_DELETED },

@@ -45,30 +45,58 @@ describe('recipients pages', () => {
     expect(res.text).toContain('Keep Me');
   });
 
-  it('shows the Master badge and refuses to delete or demote a master (acceptance 10)', async () => {
-    const admin = await t.loginAs(ADMIN);
-    const master = await t.services.recipients.create({
+  it('shows the Master badge, never deletes a master, and keeps one active master (acceptance 10, TD-41)', async () => {
+    // Own database, so "the last active master" is exactly the one created here.
+    const own = await startTestApp({ mongo });
+    const admin = await own.loginAs(ADMIN);
+    const boss = await own.services.recipients.create({
       name: 'Boss',
       email: 'boss@test.local',
       type: 'MASTER',
       isActive: true,
     });
-    const list = await admin.get('/recipients');
-    expect(list.text).toContain('badge-master');
+    expect((await admin.get('/recipients')).text).toContain('badge-master');
     const token = await csrfFor(admin, '/recipients');
-    const del = await admin.post(`/recipients/${master.id}/delete`).type('form').send({ _csrf: token });
-    expect(del.status).toBe(409);
-    const demote = await admin
-      .post(`/recipients/${master.id}/edit`)
-      .type('form')
-      .send({ _csrf: token, name: 'Boss', email: 'boss@test.local', type: 'NORMAL' });
-    expect(demote.status).toBe(409);
-    const deactivate = await admin
-      .post(`/recipients/${master.id}/edit`)
-      .type('form')
-      .send({ _csrf: token, name: 'Boss', email: 'boss@test.local', type: 'MASTER' });
-    expect(deactivate.status).toBe(303);
-    expect((await t.services.recipients.getById(master.id)).isActive).toBe(true);
+    const edit = (id: string, body: Record<string, string>) =>
+      admin
+        .post(`/recipients/${id}/edit`)
+        .type('form')
+        .send({ _csrf: token, ...body });
+
+    expect(
+      (await admin.post(`/recipients/${boss.id}/delete`).type('form').send({ _csrf: token })).status,
+    ).toBe(409);
+    // Last active master: no demote, no deactivate (no isActive = unchecked).
+    expect(
+      (await edit(boss.id, { name: 'Boss', email: 'boss@test.local', type: 'NORMAL', isActive: 'on' }))
+        .status,
+    ).toBe(409);
+    expect((await edit(boss.id, { name: 'Boss', email: 'boss@test.local', type: 'MASTER' })).status).toBe(
+      409,
+    );
+    expect((await own.services.recipients.getById(boss.id)).isActive).toBe(true);
+
+    // With a second active master, the first can be deactivated and demoted, then promoted again.
+    const second = await own.services.recipients.create({
+      name: 'Second',
+      email: 'second@test.local',
+      type: 'NORMAL',
+      isActive: true,
+    });
+    expect(
+      (await edit(second.id, { name: 'Second', email: 'second@test.local', type: 'MASTER', isActive: 'on' }))
+        .status,
+    ).toBe(303);
+    expect((await edit(boss.id, { name: 'Boss', email: 'boss@test.local', type: 'MASTER' })).status).toBe(
+      303,
+    );
+    expect((await own.services.recipients.getById(boss.id)).isActive).toBe(false);
+    expect(
+      (await edit(boss.id, { name: 'Boss', email: 'boss@test.local', type: 'NORMAL', isActive: 'on' }))
+        .status,
+    ).toBe(303);
+    expect((await own.services.recipients.getById(boss.id)).type).toBe('NORMAL');
+    await own.stop();
   });
 
   it('escapes recipient names in the list', async () => {

@@ -75,24 +75,46 @@ describe('master protection (FR-R3)', () => {
     await expect(svc.remove(m.id, actor)).rejects.toMatchObject({ code: ERROR_CODE.MASTER_PROTECTED });
   });
 
-  it('cannot demote a master to normal', async () => {
+  it('cannot demote or deactivate the last active master (TD-41)', async () => {
     const { svc } = setup();
     const m = await svc.create(master('m@x.test'));
     await expect(svc.update(m.id, normal('m@x.test'), actor)).rejects.toMatchObject({
       code: ERROR_CODE.MASTER_PROTECTED,
     });
+    await expect(svc.update(m.id, { ...master('m@x.test'), isActive: false }, actor)).rejects.toMatchObject({
+      code: ERROR_CODE.MASTER_PROTECTED,
+    });
   });
 
-  it('cannot deactivate a master: the flag is forced back to active', async () => {
+  it('with another active master: a master can be deactivated, demoted and promoted back (TD-41)', async () => {
     const { svc } = setup();
+    await svc.create(master('keep@x.test'));
     const m = await svc.create(master('m@x.test'));
-    const updated = await svc.update(m.id, { ...master('m@x.test'), isActive: false }, actor);
-    expect(updated.isActive).toBe(true);
+    await expect(svc.update(m.id, { ...master('m@x.test'), isActive: false }, actor)).resolves.toMatchObject({
+      type: 'MASTER',
+      isActive: false,
+    });
+    await expect(svc.update(m.id, normal('m@x.test'), actor)).resolves.toMatchObject({ type: 'NORMAL' });
+    await expect(svc.update(m.id, master('m@x.test'), actor)).resolves.toMatchObject({ type: 'MASTER' });
   });
 
-  it('a master created as inactive is stored active', async () => {
+  it('an inactive master is not counted and cannot leave zero active masters', async () => {
     const { svc } = setup();
-    expect((await svc.create({ ...master('m@x.test'), isActive: false })).isActive).toBe(true);
+    const keep = await svc.create(master('keep@x.test'));
+    await svc.create({ ...master('off@x.test'), isActive: false });
+    await expect(svc.update(keep.id, normal('keep@x.test'), actor)).rejects.toMatchObject({
+      code: ERROR_CODE.MASTER_PROTECTED,
+    });
+  });
+
+  it('an inactive master receives no alerts, not even source outages (TD-41)', async () => {
+    const { svc } = setup();
+    await svc.create(master('on@x.test'));
+    await svc.create({ ...master('off@x.test'), isActive: false });
+    const all = (await svc.resolveAlertRecipients('ALL')).map((r) => r.email);
+    const masters = (await svc.resolveAlertRecipients('MASTERS_ONLY')).map((r) => r.email);
+    expect(all).toEqual(['on@x.test']);
+    expect(masters).toEqual(['on@x.test']);
   });
 
   it('allows editing a master name and email', async () => {

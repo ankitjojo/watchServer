@@ -50,7 +50,7 @@ it('an inactive recipient that becomes active starts receiving alerts, and an ac
   expect(w.mailer.sent[1]?.to.sort()).toEqual(['master@x.test', 'off@x.test']);
 });
 
-it('the master cannot be deleted, deactivated or demoted, but can be renamed', async () => {
+it('the last active master cannot be deleted, deactivated or demoted, but can be renamed (TD-41)', async () => {
   const admin = await w.admin();
   const token = await csrfFor(admin, '/recipients');
   expect(
@@ -64,7 +64,7 @@ it('the master cannot be deleted, deactivated or demoted, but can be renamed', a
         .send({ _csrf: token, name: 'Master', email: 'master@x.test', type: 'NORMAL' })
     ).status,
   ).toBe(409);
-  // Deactivation is ignored: an omitted "active" checkbox cannot switch a master off.
+  // The last active master cannot be switched off (omitted "active" checkbox = inactive).
   expect(
     (
       await admin
@@ -72,7 +72,7 @@ it('the master cannot be deleted, deactivated or demoted, but can be renamed', a
         .type('form')
         .send({ _csrf: token, name: 'Master', email: 'master@x.test', type: 'MASTER' })
     ).status,
-  ).toBe(303);
+  ).toBe(409);
   expect((await w.t.services.recipients.getById(masterId)).isActive).toBe(true);
   expect(
     (

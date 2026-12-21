@@ -5,7 +5,7 @@
     <a class="button" href="/recipients/new">New recipient</a>
   </div>
 </div>
-<p class="muted">Active recipients and all master recipients receive every alert email. Master recipients cannot be deactivated or deleted.</p>
+<p class="muted">Active recipients receive every alert email; active masters also receive source-database outage emails. Masters cannot be deleted, and at least one active master must remain.</p>
 <% if (rows.length === 0) { %>
 <%- include('../../partials/emptyState', { message: 'No recipients yet.', actionHref: '/recipients/new', actionLabel: 'Add a recipient' }) %>
 <% } else { %>

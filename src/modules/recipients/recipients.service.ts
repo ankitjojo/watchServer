@@ -30,7 +30,7 @@ export interface RecipientsService {
   ensureMaster(email: string, name: string): Promise<Recipient>;
   /**
    * The only way an alert gets its recipients (FR-A5, FR-A4a).
-   * ALL = active normal recipients + every master. MASTERS_ONLY = masters (MONITOR_ERROR).
+   * ALL = every active recipient. MASTERS_ONLY = active masters (MONITOR_ERROR). Inactive masters get nothing (TD-41).
    */
   resolveAlertRecipients(audience: RecipientAudience): Promise<AlertRecipient[]>;
 }
@@ -60,14 +60,23 @@ export function createRecipientsService(deps: {
     return recipient;
   }
 
-  /** FR-R3: masters are always active, so their flag is forced rather than trusted from the form. */
-  function normalise(input: RecipientInput): RecipientInput {
-    return input.type === RECIPIENT_TYPE.MASTER ? { ...input, isActive: true } : input;
+  /** FR-R3 (TD-41): the last active master cannot be demoted or deactivated. */
+  async function assertNotLastActiveMaster(
+    existing: Recipient,
+    willStayActiveMaster: boolean,
+  ): Promise<void> {
+    if (existing.type !== RECIPIENT_TYPE.MASTER || !existing.isActive || willStayActiveMaster) return;
+    if ((await repo.countActiveMasters()) <= 1) {
+      throw new ConflictError(
+        'There must be at least one active master recipient',
+        ERROR_CODE.MASTER_PROTECTED,
+      );
+    }
   }
 
   async function createRecord(input: RecipientInput): Promise<Recipient> {
     try {
-      return await repo.insert(toRecipientDoc(normalise(input), { now: clock.now() }));
+      return await repo.insert(toRecipientDoc(input, { now: clock.now() }));
     } catch (err) {
       if (isDuplicateKeyError(err)) throw duplicateEmail();
       throw err;
@@ -96,16 +105,11 @@ export function createRecipientsService(deps: {
 
     async update(id, input, actor) {
       const before = await load(id);
-      // FR-R3: a master cannot be demoted. (NORMAL to MASTER is allowed, D17.)
-      if (before.type === RECIPIENT_TYPE.MASTER && input.type !== RECIPIENT_TYPE.MASTER) {
-        throw new ConflictError(
-          'A master recipient cannot be changed to a normal recipient',
-          ERROR_CODE.MASTER_PROTECTED,
-        );
-      }
+      // TD-41: Normal <-> Master both ways and Active for masters, as long as one active master remains.
+      await assertNotLastActiveMaster(before, input.type === RECIPIENT_TYPE.MASTER && input.isActive);
       let after: Recipient | null;
       try {
-        after = await repo.update(id, toRecipientUpdate(normalise(input), { now: clock.now() }));
+        after = await repo.update(id, toRecipientUpdate(input, { now: clock.now() }));
       } catch (err) {
         if (isDuplicateKeyError(err)) throw duplicateEmail();
         throw err;

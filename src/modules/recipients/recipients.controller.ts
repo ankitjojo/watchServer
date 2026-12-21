@@ -49,7 +49,6 @@ export function createRecipientsController(deps: {
     model: {
       mode: 'create' | 'edit';
       id?: string;
-      isMaster?: boolean;
       values: Record<string, unknown>;
       errors: Record<string, string>;
     },
@@ -61,7 +60,6 @@ export function createRecipientsController(deps: {
       {
         pageTitle: model.mode === 'create' ? 'New recipient' : 'Edit recipient',
         types: RECIPIENT_TYPE_OPTIONS,
-        isMaster: false,
         ...model,
       },
       status,
@@ -112,7 +110,6 @@ export function createRecipientsController(deps: {
       await renderForm(res, {
         mode: 'edit',
         id: recipient.id,
-        isMaster: recipient.type === 'MASTER',
         values: toRecipientFormValues(recipient),
         errors: {},
       });
@@ -127,7 +124,6 @@ export function createRecipientsController(deps: {
           {
             mode: 'edit',
             ...(id === undefined ? {} : { id }),
-            isMaster: failure.values['type'] === 'MASTER',
             values: failure.values,
             errors: failure.errors,
           },
@@ -147,7 +143,6 @@ export function createRecipientsController(deps: {
             {
               mode: 'edit',
               id: params.id,
-              isMaster: body.type === 'MASTER',
               values: { ...body },
               errors: conflictErrors(err),
             },

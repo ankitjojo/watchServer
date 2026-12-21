@@ -11,21 +11,16 @@
   <input id="email" name="email" type="email" maxlength="254" required value="<%= values.email || '' %>" />
   <%- include('../../partials/fieldError', { field: 'email' }) %>
 
-  <% if (isMaster) { %>
-  <p><span class="badge badge-master">Master</span> <span class="muted">Master recipients always receive alerts and cannot be deactivated, deleted or demoted.</span></p>
-  <input type="hidden" name="type" value="MASTER" />
-  <input type="hidden" name="isActive" value="on" />
-  <% } else { %>
   <label for="type">Type</label>
   <select id="type" name="type">
     <% types.forEach(function (t) { %>
-    <option value="<%= t %>" <%= values.type === t ? 'selected' : '' %>><%= t === 'MASTER' ? 'Master (always receives alerts, cannot be undone)' : 'Normal' %></option>
+    <option value="<%= t %>" <%= values.type === t ? 'selected' : '' %>><%= t === 'MASTER' ? 'Master (also receives source-database outage emails; cannot be deleted)' : 'Normal' %></option>
     <% }) %>
   </select>
   <%- include('../../partials/fieldError', { field: 'type' }) %>
 
   <label class="checkbox"><input type="checkbox" name="isActive" value="on" <%= values.isActive ? 'checked' : '' %> /> Active (receives alert emails)</label>
-  <% } %>
+  <p class="muted">At least one active master recipient must always remain.</p>
 
   <div class="form-actions">
     <button type="submit">Save</button>
