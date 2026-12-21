@@ -184,3 +184,14 @@
 - **Also fixed**: the probe's DNS pre-check ran outside the attempt timeout, so a hung resolver made one attempt last ~30 s instead of `ENDPOINT_TIMEOUT_MS`.
 - **Cost**: a real outage is reported one check interval later. `1` restores the old behaviour.
 - **Not done** (user): a "monitor offline" guard with check URLs; the webhook/Source DB side (FR-A4a) is unchanged. Tests pin `ENDPOINT_DOWN_AFTER_CHECKS=1` so alert-flow tests stay about their flow; the acceptance criterion text is unchanged.
+
+### TD-40 · Neutral wording and emoji email subjects — Accepted (2026-11-25)
+- **Decision** (user): monitors are used for more than payment webhooks, so people-facing text no longer says "webhook", "endpoint" or "payment". The dashboard calls webhook monitors **Collection monitors** and the gateway field **Alias name**; alert types show as Stale, No data, Down, Error, Recovered, Test (`ALERT_TYPE_LABEL`). Subjects are `[APP] <emoji> <Status> – <name>` (`SUBJECT_STATUS` in `templates/layout.ts`).
+- **Kept**: URLs (`/webhook-monitors/...`), collections, stored fields and stored alert types (`WEBHOOK_STALE`, …), so links, filters, dedupe keys and old documents keep working. Alerts stored before the change keep their stored subject when resent.
+
+### TD-41 · Master recipients: active flag, two-way type change, one active master — Accepted (2026-11-25)
+- **Decision** (user): admins can switch Normal ⇄ Master and deactivate masters. Masters still cannot be deleted. The last **active** master cannot be demoted or deactivated (`assertNotLastActiveMaster`, 409 `MASTER_PROTECTED`). An inactive master gets no email at all; source-outage emails go to active masters only.
+- **Known limit**: two admins demoting the last two active masters at the same moment can both pass the check (same as the last-admin rule for users).
+
+### TD-42 · Index warning re-checked on every webhook-monitor save — Accepted (2026-11-25)
+- **Decision** (user): every save re-reads the collection's indexes (`hasTimestampIndex`), so an index created later clears the warning after a plain Edit → Save. If the Source DB cannot answer, the stored flag is kept and the save still succeeds.

@@ -59,7 +59,7 @@ It has two parts:
 | Field | Rules | Example |
 |-------|-------|---------|
 | Monitor name | Required, unique | `Razorpay webhooks` |
-| Payment gateway name | Required, free text | `Razorpay` |
+| Alias name | Required, free text (shown in lists and emails as "Alias name") | `Razorpay` |
 | Collection name | Required. Chosen from a **dropdown of live collections in the source DB**. | `razor_pay_webhook_data` |
 | Timestamp key | Required, typed. Validated before saving (see FR-W2). | `dCreatedAt` |
 | Check every (cron duration) | Number + unit. Units: `minute`, `hour`. Minimum 1 minute, maximum 24 hours (`MAX_CHECK_INTERVAL_MIN`, TD-30). | `every 10 minute` |
@@ -164,21 +164,21 @@ It has two parts:
 
 **FR-A5. Recipients for each alert.** Every **active** recipient plus every **master** recipient. A source DB outage (`MONITOR_ERROR`, FR-A4a) is the exception. The list is worked out when the alert is created and is saved on the alert. If there are no recipients at all, the alert is still stored, with status `FAILED` and the reason "no recipients".
 
-**FR-A6. Subject format:** `[<APP_NAME>] <TYPE> – <monitor name>`, where `APP_NAME` is the product name from the environment (§5.1, default `payMonitor`). The examples below use the default:
-- `[payMonitor] WEBHOOK_STALE – Razorpay webhooks`
-- `[payMonitor] RECOVERED – Subscription API – prod`
+**FR-A6. Subject format:** `[<APP_NAME>] <emoji> <Status> – <monitor name>`, where `APP_NAME` is the product name from the environment (§5.1, default `payMonitor`). Statuses: 🟠 Stale, 🟡 No data, 🔴 Down, 🟣 Error, 🔴 Source DB unreachable (outage, `– <n> monitors`), 🟢 Recovered, 🔵 Test. Emails and the dashboard use neutral wording (no "webhook", "endpoint" or "payment" words; the monitor name says what it watches); stored alert types (`WEBHOOK_STALE`, …) keep their names (TD-40). Examples:
+- `[payMonitor] 🟠 Stale – Razorpay webhooks`
+- `[payMonitor] 🟢 Recovered – Subscription API – prod`
 
 ### 4.4 Recipients (Alert Email List)
 
 **FR-R1.** Admin can create, read, update and delete recipients. **Delete does not remove the record** (TD-36): the recipient becomes inactive, gets no new alerts and is listed under **Deleted records** on the Recipients page; alerts stored before the delete keep their recipient list (FR-A5). A deleted recipient's email can be used again. Fields: **sName**, **sEmail** (unique, validated), **bIsActive**, **eType** (`normal` or `master`, stored as `NORMAL`/`MASTER`).
 
-**FR-R2.** Only **active** normal recipients receive alerts. Master recipients **always** receive every alert.
+**FR-R2.** Only **active** recipients receive alerts, masters included. An inactive master receives nothing, not even source-outage emails (TD-41).
 
 **FR-R3. Master recipients are protected.**
 - They are stored in the DB and shown in the UI with a "Master" badge.
-- They **cannot be deactivated or deleted**. Their name and email can be edited.
+- They **cannot be deleted**. An admin can edit their name and email, deactivate them, and switch any recipient between Normal and Master both ways (TD-41).
+- **At least one active master** must always remain: demoting or deactivating the last active master is refused.
 - At first startup, a master recipient is created from `.env` (`MASTER_ALERT_EMAIL`, `MASTER_ALERT_NAME`) if none exists.
-- At least one master recipient must always exist.
 
 ### 4.5 Dashboard
 
@@ -380,7 +380,7 @@ All of these use `dCreatedAt` as the timestamp key:
 - [ ] When the source DB is unreachable, only master recipients get a single `MONITOR_ERROR` email listing the affected monitors, and a RECOVERED email follows when the DB answers again. No STALE alerts are sent during the outage.
 - [ ] Changing `ENDPOINT_TIMEOUT_MS`, `EMAIL_RETRY_BACKOFF_MIN` or `DAYS_PER_MONTH` in `.env` and restarting changes behaviour without any code change. An invalid value stops startup with an error.
 - [ ] With SMTP down, alerts move PENDING → RETRYING → FAILED. Resend works once SMTP is back.
-- [ ] Inactive recipients get no email. Master recipients always get email and cannot be deactivated or deleted.
+- [ ] Inactive recipients get no email (masters included). Masters cannot be deleted, and the last active master cannot be deactivated or demoted.
 - [ ] A viewer can see everything and cannot change anything (UI and API both enforce this).
 - [ ] Creating, editing or pausing a monitor takes effect without restarting the server.
 - [ ] The source DB user has the read role only, and no write call to the source DB exists in the code.
