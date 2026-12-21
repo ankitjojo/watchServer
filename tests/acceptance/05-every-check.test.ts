@@ -41,7 +41,7 @@ it('emails every failing check, and sends no recovery email', async () => {
     expect(w.mailer.sent).toHaveLength(i);
     w.clock.advance(5 * MIN);
   }
-  expect(new Set(w.subjects())).toEqual(new Set(['[payMonitor] ENDPOINT_DOWN – Noisy']));
+  expect(new Set(w.subjects())).toEqual(new Set(['[payMonitor] 🔴 Down – Noisy']));
 
   endpoint.switchStatus = 200;
   expect((await w.check('ENDPOINT', id))?.result).toBe('OK');

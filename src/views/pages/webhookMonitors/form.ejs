@@ -5,7 +5,7 @@
   var ri = v.repeatInterval || {};
   var isEnabled = v.isEnabled === true || v.isEnabled === 'on' || v.isEnabled === 'true';
 %>
-<h1><%= mode === 'create' ? 'New webhook monitor' : 'Edit webhook monitor' %></h1>
+<h1><%= mode === 'create' ? 'New collection monitor' : 'Edit collection monitor' %></h1>
 <% if (errors._form) { %><div class="flash flash-error" role="alert"><%= errors._form %></div><% } %>
 <form method="post" action="<%= mode === 'create' ? '/webhook-monitors/new' : '/webhook-monitors/' + id + '/edit' %>" class="card" id="monitor-form" novalidate>
   <input type="hidden" name="_csrf" value="<%= locals.csrfToken || '' %>" />
@@ -14,7 +14,7 @@
   <input id="name" name="name" type="text" maxlength="100" required value="<%= v.name || '' %>" />
   <%- include('../../partials/fieldError', { field: 'name' }) %>
 
-  <label for="gatewayName">Payment gateway name</label>
+  <label for="gatewayName">Alias name</label>
   <input id="gatewayName" name="gatewayName" type="text" maxlength="60" required value="<%= v.gatewayName || '' %>" />
   <%- include('../../partials/fieldError', { field: 'gatewayName' }) %>
 

@@ -194,7 +194,7 @@ describe('startup (architecture 5.5, review M4/M10)', () => {
       { id: admin?.id ?? '', email: admin?.email ?? '' },
     );
     await waitFor(() => h.mailer.sent.length === 1);
-    expect(h.mailer.sent[0]?.subject).toBe('[payMonitor] WEBHOOK_STALE – Razorpay');
+    expect(h.mailer.sent[0]?.subject).toBe('[payMonitor] 🟠 Stale – Razorpay');
   }, 60_000);
 
   it('the startup log message names the product from APP_NAME; the event name stays app.started (plan app-name-from-env)', async () => {

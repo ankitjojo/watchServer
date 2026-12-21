@@ -9,7 +9,7 @@
   <a class="brand" href="/"><%= appName %></a>
   <nav aria-label="Main">
     <%- link('/', 'Overview') %>
-    <%- link('/webhook-monitors', 'Webhook monitors') %>
+    <%- link('/webhook-monitors', 'Collection monitors') %>
     <%- link('/endpoint-monitors', 'Endpoint monitors') %>
     <%- link('/alerts', 'Alerts') %>
     <% if (currentUser.role === 'ADMIN') { %>

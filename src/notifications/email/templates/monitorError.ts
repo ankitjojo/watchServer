@@ -20,12 +20,12 @@ export function buildMonitorError(input: MonitorErrorInput, ctx: EmailContext): 
   const { text, html } = renderEmail(ctx, {
     heading: 'The source database could not be read',
     intro:
-      'Webhook monitors cannot tell whether payments are flowing while the source database is unreachable. Their status is left unchanged until it answers again.',
+      'Monitors that read the source database cannot run while it is unreachable. Their status is left unchanged until it answers again.',
     rows,
     links: input.affected.map((m) => ({ label: `Open ${m.name}`, url: monitorUrl(ctx, m) })),
   });
   return {
-    subject: subjectLine(ctx, 'MONITOR_ERROR', `Source DB (${input.affected.length} monitors)`),
+    subject: subjectLine(ctx, 'SOURCE_OUTAGE', `${input.affected.length} monitors`),
     text,
     html,
   };

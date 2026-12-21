@@ -27,8 +27,8 @@ it('sends one RECOVERED email with the downtime once a new document arrives', as
   await w.dispatch();
 
   expect(w.subjects()).toEqual([
-    '[payMonitor] WEBHOOK_STALE – Razorpay webhooks',
-    '[payMonitor] RECOVERED – Razorpay webhooks',
+    '[payMonitor] 🟠 Stale – Razorpay webhooks',
+    '[payMonitor] 🟢 Recovered – Razorpay webhooks',
   ]);
   expect(w.mailer.sent[1]?.text).toContain('Downtime: 25 min');
 });
@@ -53,5 +53,5 @@ it('shows the closed incident with its start, end and duration on the monitor pa
   expect(incidents).toContain('IST');
   expect(incidents).toContain('25 min');
   expect(incidents).not.toContain('ongoing');
-  expect(page.text).toContain('RECOVERED');
+  expect(page.text).toContain('<td>Recovered</td>');
 });

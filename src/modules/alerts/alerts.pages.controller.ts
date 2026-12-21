@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express';
 import { ALERT_STATUS } from '../../constants/alertStatus.js';
 import { ALERT_TYPE } from '../../constants/alertType.js';
 import { dayBounds } from '../../utils/time.js';
+import { ALERT_TYPE_LABEL } from '../../utils/labels.js';
 import { renderPage } from '../../utils/renderPage.js';
 import { alertListValidation } from './alerts.schemas.js';
 import type { AlertsService } from './alerts.service.js';
@@ -52,7 +53,7 @@ export function createAlertsPageController(deps: {
         filters,
         options: {
           monitors: await deps.monitorOptions(),
-          types: Object.values(ALERT_TYPE),
+          types: Object.values(ALERT_TYPE).map((value) => ({ value, label: ALERT_TYPE_LABEL[value] })),
           statuses: Object.values(ALERT_STATUS),
         },
         olderHref: page.nextCursor ? `?${older.toString()}` : undefined,

@@ -25,7 +25,7 @@ export function buildWebhookStale(input: WebhookStaleInput, ctx: EmailContext): 
   const { monitor, reminder } = input;
   const rows: EmailRow[] = [
     { label: 'Monitor', value: monitor.name },
-    { label: 'Payment gateway', value: monitor.gatewayName ?? '' },
+    { label: 'Alias name', value: monitor.gatewayName ?? '' },
     { label: 'Collection', value: monitor.collection ?? '' },
     { label: 'Timestamp key', value: monitor.timestampKey ?? '' },
     { label: 'Last document _id', value: input.lastDocId ?? 'unknown' },
@@ -40,7 +40,7 @@ export function buildWebhookStale(input: WebhookStaleInput, ctx: EmailContext): 
     ...(reminder ? reminderRows(reminder) : []),
   ];
   const { text, html } = renderEmail(ctx, {
-    heading: reminder ? `Reminder #${reminder.number}: no new webhook documents` : 'No new webhook documents',
+    heading: reminder ? `Reminder #${reminder.number}: no new documents` : 'No new documents',
     rows,
     links: [{ label: 'Open the monitor', url: monitorUrl(ctx, monitor) }],
   });

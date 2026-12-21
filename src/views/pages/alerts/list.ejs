@@ -11,7 +11,7 @@
   <label>Type
     <select name="type">
       <option value="">All</option>
-      <% options.types.forEach(function (t) { %><option value="<%= t %>" <%= filters.type === t ? 'selected' : '' %>><%= t %></option><% }) %>
+      <% options.types.forEach(function (t) { %><option value="<%= t.value %>" <%= filters.type === t.value ? 'selected' : '' %>><%= t.label %></option><% }) %>
     </select>
   </label>
   <label>Email status

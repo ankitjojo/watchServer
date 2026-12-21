@@ -48,10 +48,10 @@ it('sends 1 alert, 2 reminders and 1 RECOVERED for a one hour outage', async () 
   await w.dispatch();
 
   expect(w.subjects()).toEqual([
-    '[payMonitor] ENDPOINT_DOWN – Reminded',
-    '[payMonitor] ENDPOINT_DOWN – Reminded',
-    '[payMonitor] ENDPOINT_DOWN – Reminded',
-    '[payMonitor] RECOVERED – Reminded',
+    '[payMonitor] 🔴 Down – Reminded',
+    '[payMonitor] 🔴 Down – Reminded',
+    '[payMonitor] 🔴 Down – Reminded',
+    '[payMonitor] 🟢 Recovered – Reminded',
   ]);
   const texts = w.mailer.sent.map((m) => m.text);
   expect(texts[0]).not.toContain('Reminder');

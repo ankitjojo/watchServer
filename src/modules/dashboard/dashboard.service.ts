@@ -52,7 +52,7 @@ function webhookRow(m: WebhookMonitor, timeZone: string): OverviewRow {
   const status = displayStatus(m);
   return {
     type: 'WEBHOOK',
-    typeLabel: 'Webhook',
+    typeLabel: 'Collection',
     id: m.id,
     name: m.name,
     href: `/webhook-monitors/${m.id}`,

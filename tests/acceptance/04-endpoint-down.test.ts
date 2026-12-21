@@ -36,7 +36,7 @@ it('500 on every attempt: one ENDPOINT_DOWN after retry count + 1 attempts', asy
 
   expect(await w.alerts({ eType: 'ENDPOINT_DOWN' })).toHaveLength(1);
   await w.dispatch();
-  expect(w.subjects()).toEqual(['[payMonitor] ENDPOINT_DOWN – Always failing']);
+  expect(w.subjects()).toEqual(['[payMonitor] 🔴 Down – Always failing']);
   expect(w.mailer.sent[0]?.text).toContain('Attempts: 3');
   expect(w.mailer.sent[0]?.text).not.toContain('SECRET-BODY');
 });
@@ -68,5 +68,5 @@ it('fails once then returns 200: no alert, no email', async () => {
   expect(check?.endpoint?.attempts.map((a) => a.statusCode)).toEqual([500, 200]);
   expect(await w.alerts({ iMonitorId: { $exists: true }, eType: 'ENDPOINT_DOWN' })).toHaveLength(1); // only the first monitor's
   await w.dispatch();
-  expect(w.subjects()).toEqual(['[payMonitor] ENDPOINT_DOWN – Always failing']);
+  expect(w.subjects()).toEqual(['[payMonitor] 🔴 Down – Always failing']);
 });

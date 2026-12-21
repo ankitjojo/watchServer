@@ -79,7 +79,7 @@ export function createWebhookMonitorsController(deps: {
       res,
       'pages/webhookMonitors/form',
       {
-        pageTitle: model.mode === 'create' ? 'New webhook monitor' : 'Edit webhook monitor',
+        pageTitle: model.mode === 'create' ? 'New collection monitor' : 'Edit collection monitor',
         scripts: ['/public/js/monitorForm.js'],
         collections: await collectionsOrEmpty(),
         alertModes: ALERT_MODE_OPTIONS,
@@ -105,7 +105,7 @@ export function createWebhookMonitorsController(deps: {
     async list(_req, res) {
       const [live, deleted] = await Promise.all([monitors.list(), monitors.listDeleted()]);
       await renderPage(res, 'pages/webhookMonitors/list', {
-        pageTitle: 'Webhook monitors',
+        pageTitle: 'Collection monitors',
         rows: live.map((m) => toWebhookRowView(m, timeZone)),
         deletedRows: deleted.map((m) => toWebhookDeletedRow(m, timeZone)),
         deletedColumns: WEBHOOK_DELETED_COLUMNS,

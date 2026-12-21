@@ -27,7 +27,7 @@ it('stores exactly one WEBHOOK_STALE alert, then sends exactly one email', async
   expect(w.mailer.attempts).toBe(0);
 
   await w.dispatch();
-  expect(w.subjects()).toEqual(['[payMonitor] WEBHOOK_STALE – Razorpay webhooks']);
+  expect(w.subjects()).toEqual(['[payMonitor] 🟠 Stale – Razorpay webhooks']);
   expect(await w.alerts({ eType: 'WEBHOOK_STALE' })).toMatchObject([{ eStatus: 'SENT' }]);
   const [email] = w.mailer.sent;
   expect(email?.to.sort()).toEqual(['master@x.test', 'ops@x.test']);

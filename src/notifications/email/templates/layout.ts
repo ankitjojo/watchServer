@@ -13,13 +13,24 @@ export interface EmailLink {
 
 const MAX_SUBJECT_NAME = 150;
 
-/** FR-A6: `[<APP_NAME>] <TYPE> – <name>`. Line breaks are removed so a name can never add headers. */
-export function subjectLine(ctx: EmailContext, type: string, name: string): string {
+/** FR-A6 (TD-40): colour + status word people read; stored alert types keep their names. */
+export const SUBJECT_STATUS = {
+  WEBHOOK_STALE: '🟠 Stale',
+  WEBHOOK_NO_DATA: '🟡 No data',
+  ENDPOINT_DOWN: '🔴 Down',
+  MONITOR_ERROR: '🟣 Error',
+  SOURCE_OUTAGE: '🔴 Source DB unreachable',
+  RECOVERED: '🟢 Recovered',
+  TEST: '🔵 Test',
+} as const;
+
+/** FR-A6: `[<APP_NAME>] <emoji> <Status> – <name>`. Line breaks are removed so a name can never add headers. */
+export function subjectLine(ctx: EmailContext, status: keyof typeof SUBJECT_STATUS, name: string): string {
   const clean = name
     .replace(/[\r\n]+/g, ' ')
     .trim()
     .slice(0, MAX_SUBJECT_NAME);
-  return `[${ctx.appName}] ${type} – ${clean}`;
+  return `[${ctx.appName}] ${SUBJECT_STATUS[status]} – ${clean}`;
 }
 
 export function monitorUrl(ctx: EmailContext, monitor: Pick<EmailMonitor, 'type' | 'id'>): string {

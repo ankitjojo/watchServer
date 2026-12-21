@@ -1,4 +1,5 @@
 import { ALERT_STATUS } from '../../constants/alertStatus.js';
+import { ALERT_TYPE_LABEL } from '../../utils/labels.js';
 import { formatUtc } from '../../utils/time.js';
 import type { Alert } from './alerts.types.js';
 
@@ -6,6 +7,7 @@ export interface AlertRowView {
   id: string;
   created: string;
   type: string;
+  typeLabel: string;
   /** Grouped source-outage alerts have no single monitor. */
   monitor: string;
   status: string;
@@ -30,6 +32,7 @@ export function toAlertRowView(
     id: alert.id,
     created: formatUtc(alert.createdAt, options.timeZone),
     type: alert.type,
+    typeLabel: ALERT_TYPE_LABEL[alert.type],
     monitor:
       alert.monitorName ?? (alert.type === 'MONITOR_ERROR' || alert.monitorId === null ? 'Source DB' : dash),
     status: alert.status,

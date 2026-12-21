@@ -228,7 +228,7 @@ describe('test email (FR-D3)', () => {
     expect(stored).toMatchObject({
       eType: 'TEST',
       eStatus: 'PENDING',
-      sSubject: '[payMonitor] TEST – Mail test',
+      sSubject: '[payMonitor] 🔵 Test – Mail test',
     });
   });
 });

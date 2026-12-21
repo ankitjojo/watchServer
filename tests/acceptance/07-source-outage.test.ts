@@ -53,7 +53,7 @@ it('during the outage: one grouped MONITOR_ERROR to masters only, no STALE email
   // One monitor already has its own (gateway) incident before the outage.
   await w.check('WEBHOOK', ids[0] ?? '');
   await w.dispatch();
-  expect(w.subjects()).toEqual(['[payMonitor] WEBHOOK_STALE – Razorpay']);
+  expect(w.subjects()).toEqual(['[payMonitor] 🟠 Stale – Razorpay']);
   w.mailer.sent.length = 0;
 
   source.setDown(true);
@@ -70,7 +70,7 @@ it('during the outage: one grouped MONITOR_ERROR to masters only, no STALE email
   await w.dispatch();
   expect(w.mailer.sent).toHaveLength(1);
   const [mail] = w.mailer.sent;
-  expect(mail?.subject).toBe('[payMonitor] MONITOR_ERROR – Source DB (3 monitors)');
+  expect(mail?.subject).toBe('[payMonitor] 🔴 Source DB unreachable – 3 monitors');
   expect(mail?.to).toEqual(['master@x.test']);
   for (const name of names) expect(mail?.text).toContain(name);
 
@@ -96,11 +96,11 @@ it('when the source answers again: one RECOVERED to masters, and normal alerting
   w.clock.advance(10);
   await w.dispatch();
 
-  const recovered = w.mailer.sent.filter((m) => m.subject === '[payMonitor] RECOVERED – Source DB');
+  const recovered = w.mailer.sent.filter((m) => m.subject === '[payMonitor] 🟢 Recovered – Source DB');
   expect(recovered).toHaveLength(1);
   expect(recovered[0]?.to).toEqual(['master@x.test']);
   expect(await w.t.services.incidents.findOpenSourceError()).toBeNull();
   expect(await w.t.db.collection(COLLECTIONS.INCIDENTS).countDocuments({ eKind: 'SOURCE_ERROR' })).toBe(1);
   // The gateway problem is real (3 hours old data with a 1 hour threshold), so STALE incidents now open for the others.
-  expect(w.mailer.sent.filter((m) => m.subject.includes('WEBHOOK_STALE')).length).toBeGreaterThanOrEqual(2);
+  expect(w.mailer.sent.filter((m) => m.subject.includes('🟠 Stale')).length).toBeGreaterThanOrEqual(2);
 });

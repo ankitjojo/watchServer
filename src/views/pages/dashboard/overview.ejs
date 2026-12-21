@@ -2,7 +2,7 @@
 
 <% if (overview.sourceOutage) { %>
 <div class="flash flash-error" role="alert">
-  The source database could not be read since <%= overview.sourceOutage.openedAt %>. <%= overview.sourceOutage.affectedCount %> webhook monitor(s) are affected; their status is left unchanged until it answers again.
+  The source database could not be read since <%= overview.sourceOutage.openedAt %>. <%= overview.sourceOutage.affectedCount %> collection monitor(s) are affected; their status is left unchanged until it answers again.
 </div>
 <% } %>
 
@@ -17,7 +17,7 @@
 
 <% if (overview.rows.length === 0) { %>
   <% if (locals.currentUser && currentUser.role === 'ADMIN') { %>
-<%- include('../../partials/emptyState', { message: 'No monitors yet. Create a webhook or endpoint monitor to start watching.', actionHref: '/webhook-monitors/new', actionLabel: 'Create a webhook monitor' }) %>
+<%- include('../../partials/emptyState', { message: 'No monitors yet. Create a collection or endpoint monitor to start watching.', actionHref: '/webhook-monitors/new', actionLabel: 'Create a webhook monitor' }) %>
   <% } else { %>
 <%- include('../../partials/emptyState', { message: 'No monitors have been set up yet. An admin can create them.' }) %>
   <% } %>

@@ -25,7 +25,7 @@ export function buildWebhookNoData(input: WebhookNoDataInput, ctx: EmailContext)
   const { monitor, reminder } = input;
   const rows: EmailRow[] = [
     { label: 'Monitor', value: monitor.name },
-    { label: 'Payment gateway', value: monitor.gatewayName ?? '' },
+    { label: 'Alias name', value: monitor.gatewayName ?? '' },
     { label: 'Collection', value: monitor.collection ?? '' },
     { label: 'Timestamp key', value: monitor.timestampKey ?? '' },
     { label: 'Problem', value: REASON_TEXT[input.reason] ?? 'The newest document could not be read.' },
@@ -35,7 +35,7 @@ export function buildWebhookNoData(input: WebhookNoDataInput, ctx: EmailContext)
     ...(reminder ? reminderRows(reminder) : []),
   ];
   const { text, html } = renderEmail(ctx, {
-    heading: reminder ? `Reminder #${reminder.number}: no usable webhook data` : 'No usable webhook data',
+    heading: reminder ? `Reminder #${reminder.number}: no usable data` : 'No usable data',
     rows,
     links: [{ label: 'Open the monitor', url: monitorUrl(ctx, monitor) }],
   });

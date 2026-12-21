@@ -83,7 +83,7 @@ afterAll(async () => {
 
 const pages = (): [string, string, string][] => [
   ['/', 'Overview', 'overview'],
-  ['/webhook-monitors', 'Webhook monitors', 'webhook list'],
+  ['/webhook-monitors', 'Collection monitors', 'webhook list'],
   [`/webhook-monitors/${webhookId}`, 'Razorpay', 'webhook detail'],
   ['/endpoint-monitors', 'Endpoint monitors', 'endpoint list'],
   [`/endpoint-monitors/${endpointId}`, 'Subscription API', 'endpoint detail'],
@@ -131,7 +131,7 @@ describe('monitor detail (FR-D4)', () => {
     expect(res.text).toContain('<h2>Alerts and emails</h2>');
     expect(res.text).toContain('Newest document');
     expect(res.text).toContain('ongoing');
-    expect(res.text).toContain('WEBHOOK_STALE');
+    expect(res.text).toContain('<td>Stale</td>');
     expect(res.text).toContain('id="chart-root"');
     expect(res.text).toContain(`/api/v1/monitors/webhook/${webhookId}/series`);
     expect(res.text).toContain('&#34;thresholdMs&#34;:3600000');
@@ -157,7 +157,7 @@ describe('monitor detail (FR-D4)', () => {
     expect(res.text).toContain('token=***');
     expect(res.text).not.toContain('SECRET');
     expect(res.text).not.toContain('thresholdMs');
-    expect(res.text).toContain('ENDPOINT_DOWN');
+    expect(res.text).toContain('<td>Down</td>');
   });
 
   it('filters the history by result and date, and keeps the filter in the form', async () => {
@@ -237,9 +237,9 @@ describe('global alert log (FR-D5)', () => {
     expect(failed.text).toContain('row-failed');
     expect(failed.text).toMatch(/<option value="FAILED" selected>/);
     expect((await viewer.get('/alerts?status=SENT')).text).toContain('No alerts match.');
-    expect((await viewer.get('/alerts?type=ENDPOINT_DOWN')).text).toContain('ENDPOINT_DOWN');
-    expect((await viewer.get('/alerts?type=TEST')).text).toMatch(/<td>TEST<\/td>/);
-    expect((await viewer.get(`/alerts?monitorId=${endpointId}`)).text).not.toMatch(/<td>TEST<\/td>/);
+    expect((await viewer.get('/alerts?type=ENDPOINT_DOWN')).text).toContain('<td>Down</td>');
+    expect((await viewer.get('/alerts?type=TEST')).text).toMatch(/<td>Test<\/td>/);
+    expect((await viewer.get(`/alerts?monitorId=${endpointId}`)).text).not.toMatch(/<td>Test<\/td>/);
     expect((await viewer.get(`/alerts?monitorId=${new ObjectId().toHexString()}`)).text).toContain(
       'No alerts match.',
     );

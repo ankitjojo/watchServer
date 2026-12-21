@@ -14,7 +14,7 @@
       <% rows.forEach(function (a) { %>
       <tr class="<%= a.isFailed ? 'row-failed' : '' %>">
         <td><%= a.created %></td>
-        <td><%= a.type %></td>
+        <td><%= a.typeLabel %></td>
         <% if (locals.showMonitor) { %><td><%= a.monitor %></td><% } %>
         <td><%- include('./statusBadge', { status: a.status, label: a.statusLabel }) %></td>
         <td title="<%= a.recipients %>"><%= a.recipientCount %></td>

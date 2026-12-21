@@ -135,7 +135,7 @@ describe('overview', () => {
     });
     const a = overview.rows.find((r) => r.id === 'a');
     expect(a).toMatchObject({
-      typeLabel: 'Webhook',
+      typeLabel: 'Collection',
       href: '/webhook-monitors/a',
       lastCheck: '2026-11-18 10:00:00 UTC',
       nextCheck: '2026-11-18 10:10:00 UTC',

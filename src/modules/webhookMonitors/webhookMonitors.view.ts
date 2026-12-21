@@ -70,7 +70,7 @@ export function toWebhookDetailView(monitor: WebhookMonitor, timeZone: string): 
 /** Same columns as the live list (minus Status/Next check, which mean nothing once deleted), plus the delete time. */
 export const WEBHOOK_DELETED_COLUMNS = [
   'Name',
-  'Gateway',
+  'Alias name',
   'Collection',
   'Status',
   'Check',

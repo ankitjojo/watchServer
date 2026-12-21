@@ -45,14 +45,14 @@ const build = (spec: AlertEmailSpec) => buildAlertEmail(spec, ctx);
 
 describe('subjects (FR-A6)', () => {
   const cases: [AlertEmailSpec, string][] = [
-    [stale, '[payMonitor] WEBHOOK_STALE – Razorpay webhooks'],
+    [stale, '[payMonitor] 🟠 Stale – Razorpay webhooks'],
     [
       { type: 'WEBHOOK_NO_DATA', monitor: webhook, reason: 'EMPTY_COLLECTION', checkedAt },
-      '[payMonitor] WEBHOOK_NO_DATA – Razorpay webhooks',
+      '[payMonitor] 🟡 No data – Razorpay webhooks',
     ],
     [
       { type: 'ENDPOINT_DOWN', monitor: endpoint, attempts: [], checkedAt },
-      '[payMonitor] ENDPOINT_DOWN – Subscription API – prod',
+      '[payMonitor] 🔴 Down – Subscription API – prod',
     ],
     [
       {
@@ -62,11 +62,11 @@ describe('subjects (FR-A6)', () => {
         recoveredAt: checkedAt,
         downtimeMs: MIN,
       },
-      '[payMonitor] RECOVERED – Subscription API – prod',
+      '[payMonitor] 🟢 Recovered – Subscription API – prod',
     ],
     [
       { type: 'TEST', monitor: webhook, requestedBy: 'a@x.test', at: checkedAt },
-      '[payMonitor] TEST – Razorpay webhooks',
+      '[payMonitor] 🔵 Test – Razorpay webhooks',
     ],
     [
       {
@@ -79,7 +79,7 @@ describe('subjects (FR-A6)', () => {
           { id: 'b', name: 'B', type: 'WEBHOOK' },
         ],
       },
-      '[payMonitor] MONITOR_ERROR – Source DB (2 monitors)',
+      '[payMonitor] 🔴 Source DB unreachable – 2 monitors',
     ],
     [
       {
@@ -89,7 +89,7 @@ describe('subjects (FR-A6)', () => {
         downtimeMs: MIN,
         affected: [],
       },
-      '[payMonitor] RECOVERED – Source DB',
+      '[payMonitor] 🟢 Recovered – Source DB',
     ],
   ];
   it.each(cases)('%#', (spec, subject) => {
@@ -161,7 +161,7 @@ describe('reminders (FR-A3)', () => {
     expect(text).toContain('Reminder: #3');
     expect(text).toContain('Incident open for: 1 h 30 min');
     expect(text).toContain('Earlier reminders: 2');
-    expect(subject).toBe('[payMonitor] WEBHOOK_STALE – Razorpay webhooks');
+    expect(subject).toBe('[payMonitor] 🟠 Stale – Razorpay webhooks');
   });
 });
 
@@ -213,7 +213,7 @@ describe("a monitor's own MONITOR_ERROR (TD-29)", () => {
   };
   it('names the monitor in the subject and carries the collection, key, error, UTC time and link', () => {
     const mail = build(own);
-    expect(mail.subject).toBe('[payMonitor] MONITOR_ERROR – Razorpay <b>webhooks</b>');
+    expect(mail.subject).toBe('[payMonitor] 🟣 Error – Razorpay <b>webhooks</b>');
     for (const part of [
       'razor_pay_webhook_data',
       'dCreatedAt',
@@ -283,7 +283,7 @@ describe('product name from APP_NAME (plan app-name-from-env)', () => {
       { type: 'MONITOR_CHECK_ERROR', monitor: webhook, errorCode: 'X', errorMessage: 'y', checkedAt },
       { ...ctx, appName: 'Acme' },
     );
-    expect(mail.text).toContain('so Acme cannot tell whether webhooks are arriving');
+    expect(mail.text).toContain('so Acme cannot tell whether new documents are arriving');
   });
 });
 
@@ -332,6 +332,35 @@ describe('IST display zone', () => {
     for (const body of [text, html]) {
       expect(body).toContain('2026-11-18 19:35:09 IST');
       expect(body).not.toContain('UTC');
+    }
+  });
+});
+
+describe('neutral wording (TD-40)', () => {
+  it('no subject, heading or label names webhooks, endpoints or payments', () => {
+    // Neutral names and URLs, so only the template's own words are checked.
+    const w = { ...webhook, name: 'M', collection: 'c' };
+    const e = { ...endpoint, name: 'M', url: 'https://x.test/' };
+    const specs: AlertEmailSpec[] = [
+      { ...stale, monitor: w },
+      { type: 'WEBHOOK_NO_DATA', monitor: w, reason: 'EMPTY_COLLECTION', checkedAt },
+      { type: 'MONITOR_CHECK_ERROR', monitor: w, errorCode: 'X', errorMessage: 'y', checkedAt },
+      { type: 'ENDPOINT_DOWN', monitor: e, attempts: [], checkedAt },
+      { type: 'RECOVERED', monitor: e, openedAt: checkedAt, recoveredAt: checkedAt, downtimeMs: MIN },
+      { type: 'TEST', monitor: w, requestedBy: 'a@x.test', at: checkedAt },
+      {
+        type: 'MONITOR_ERROR',
+        firstErrorAt: checkedAt,
+        errorCode: 'SOURCE_UNAVAILABLE',
+        errorMessage: 'x',
+        affected: [{ id: 'a', name: 'M', type: 'WEBHOOK' }],
+      },
+    ];
+    for (const spec of specs) {
+      const { subject, text } = build(spec);
+      expect(subject).not.toMatch(/WEBHOOK|ENDPOINT|MONITOR_ERROR|_/);
+      // Monitor links keep their real routes (/webhook-monitors/...); only the wording is checked.
+      expect(text.replace(/https?:\/\/\S+/g, '')).not.toMatch(/webhook|payment|endpoint|gateway/i);
     }
   });
 });

@@ -34,7 +34,7 @@ it('a dropped collection is MONITOR_ERROR for that monitor only, sent to the nor
   expect(check).toMatchObject({ result: 'ERROR', error: { code: 'SOURCE_COLLECTION_NOT_FOUND' } });
   await w.dispatch();
 
-  expect(w.subjects()).toEqual(['[payMonitor] MONITOR_ERROR – Razorpay webhooks']);
+  expect(w.subjects()).toEqual(['[payMonitor] 🟣 Error – Razorpay webhooks']);
   expect(w.mailer.sent[0]?.to.sort()).toEqual(['master@x.test', 'ops@x.test']);
   expect(w.mailer.sent[0]?.text).toContain('razor_pay_webhook_data');
   // No grouped Source DB outage was opened.
@@ -63,8 +63,8 @@ it('recovers only when the broken monitor itself reads its collection again', as
   await w.dispatch();
 
   expect(w.subjects()).toEqual([
-    '[payMonitor] MONITOR_ERROR – Razorpay webhooks',
-    '[payMonitor] RECOVERED – Razorpay webhooks',
+    '[payMonitor] 🟣 Error – Razorpay webhooks',
+    '[payMonitor] 🟢 Recovered – Razorpay webhooks',
   ]);
   expect(w.mailer.sent[1]?.to.sort()).toEqual(['master@x.test', 'ops@x.test']);
   expect(await w.t.services.incidents.findOpen(brokenId)).toBeNull();

@@ -21,7 +21,7 @@ export function buildMonitorCheckError(input: MonitorCheckErrorInput, ctx: Email
   const { monitor, reminder } = input;
   const rows: EmailRow[] = [
     { label: 'Monitor', value: monitor.name },
-    { label: 'Payment gateway', value: monitor.gatewayName ?? '' },
+    { label: 'Alias name', value: monitor.gatewayName ?? '' },
     { label: 'Collection', value: monitor.collection ?? '' },
     { label: 'Timestamp key', value: monitor.timestampKey ?? '' },
     { label: 'Error', value: `${input.errorCode}: ${input.errorMessage}` },
@@ -33,7 +33,7 @@ export function buildMonitorCheckError(input: MonitorCheckErrorInput, ctx: Email
     heading: reminder
       ? `Reminder #${reminder.number}: the monitor cannot read its collection`
       : 'The monitor cannot read its collection',
-    intro: `The source database answered, but this collection could not be read, so ${ctx.appName} cannot tell whether webhooks are arriving for this gateway.`,
+    intro: `The source database answered, but this collection could not be read, so ${ctx.appName} cannot tell whether new documents are arriving.`,
     rows,
     links: [{ label: 'Open the monitor', url: monitorUrl(ctx, monitor) }],
   });

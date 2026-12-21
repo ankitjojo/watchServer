@@ -21,8 +21,8 @@ export function buildEndpointDown(input: EndpointDownInput, ctx: EmailContext): 
   const { monitor, attempts, reminder } = input;
   const last = attempts.at(-1);
   const rows: EmailRow[] = [
-    { label: 'Server', value: monitor.name },
-    { label: 'Endpoint URL', value: monitor.url ?? '' },
+    { label: 'Monitor', value: monitor.name },
+    { label: 'URL', value: monitor.url ?? '' },
     { label: 'Failure time', value: formatUtc(input.checkedAt, ctx.timeZone) },
     { label: 'Attempts', value: String(attempts.length) },
     { label: 'Last result', value: last ? describe(last) : 'none' },
@@ -30,7 +30,7 @@ export function buildEndpointDown(input: EndpointDownInput, ctx: EmailContext): 
     ...(reminder ? reminderRows(reminder) : []),
   ];
   const { text, html } = renderEmail(ctx, {
-    heading: reminder ? `Reminder #${reminder.number}: endpoint is down` : 'Endpoint is down',
+    heading: reminder ? `Reminder #${reminder.number}: down` : 'Down',
     rows,
     links: [{ label: 'Open the monitor', url: monitorUrl(ctx, monitor) }],
   });

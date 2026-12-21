@@ -41,7 +41,7 @@ describe('ONCE_WITH_RECOVERY (acceptance 2 and 3)', () => {
     expect(stored[0]).toMatchObject({
       eType: 'WEBHOOK_STALE',
       eStatus: 'PENDING',
-      sSubject: '[payMonitor] WEBHOOK_STALE – Razorpay webhooks',
+      sSubject: '[payMonitor] 🟠 Stale – Razorpay webhooks',
       sDedupeKey: `incident:${first.openIncidentId}:open`,
       dNextAttemptAt: h.clock.now(),
     });
@@ -64,7 +64,7 @@ describe('ONCE_WITH_RECOVERY (acceptance 2 and 3)', () => {
     stored = await alertsOf(h, monitor.monitorId);
     expect(stored.map((a) => String(a['eType']))).toEqual(['WEBHOOK_STALE', 'RECOVERED']);
     expect(stored[1]).toMatchObject({
-      sSubject: '[payMonitor] RECOVERED – Razorpay webhooks',
+      sSubject: '[payMonitor] 🟢 Recovered – Razorpay webhooks',
       sDedupeKey: `incident:${first.openIncidentId}:recovered`,
     });
     expect(stored[1]?.['sTextBody']).toContain('Downtime: 1 h');
@@ -228,7 +228,7 @@ describe('endpoint alerts (FR-E3)', () => {
     const [alert] = await alertsOf(h, monitor.monitorId);
     expect(alert).toMatchObject({
       eType: 'ENDPOINT_DOWN',
-      sSubject: '[payMonitor] ENDPOINT_DOWN – Subscription API – prod',
+      sSubject: '[payMonitor] 🔴 Down – Subscription API – prod',
     });
     const text = String(alert?.['sTextBody']);
     for (const value of ['Attempts: 3', 'HTTP 502 (80 ms)', 'The request timed out (10000 ms)', 'token=***'])
@@ -263,7 +263,7 @@ describe('source outage (acceptance 7, FR-A4a)', () => {
     expect(all[0]).toMatchObject({
       eStatus: 'PENDING',
       iMonitorId: null,
-      sSubject: '[payMonitor] MONITOR_ERROR – Source DB (3 monitors)',
+      sSubject: '[payMonitor] 🔴 Source DB unreachable – 3 monitors',
       sDedupeKey: `sourceError:${outage?.id}:open`,
     });
     expect((all[0]?.['aRecipients'] as { sEmail: string }[]).map((r) => r.sEmail)).toEqual(['master@x.test']);
@@ -304,7 +304,7 @@ describe('source outage (acceptance 7, FR-A4a)', () => {
     await h.t.services.alerts.handleSourceError({ monitor: m1, check: makeCheck(m1, 'ERROR', h.clock) });
     await h.t.services.alerts.handleSourceError({ monitor: m2, check: makeCheck(m2, 'ERROR', h.clock) });
     const [alert] = await h.t.db.collection(COLLECTIONS.ALERTS).find({ eType: 'MONITOR_ERROR' }).toArray();
-    expect(alert?.['sSubject']).toBe('[payMonitor] MONITOR_ERROR – Source DB (2 monitors)');
+    expect(alert?.['sSubject']).toBe('[payMonitor] 🔴 Source DB unreachable – 2 monitors');
     expect(String(alert?.['sTextBody'])).toContain('Second');
   });
 
@@ -335,7 +335,7 @@ describe('source outage (acceptance 7, FR-A4a)', () => {
     );
     const alert = await h.t.db.collection(COLLECTIONS.ALERTS).findOne({ eType: 'MONITOR_ERROR' });
     expect((alert?.['aAffectedMonitors'] as unknown[]).length).toBe(6);
-    expect(alert?.['sSubject']).toBe('[payMonitor] MONITOR_ERROR – Source DB (6 monitors)');
+    expect(alert?.['sSubject']).toBe('[payMonitor] 🔴 Source DB unreachable – 6 monitors');
     for (const m of [first, ...joining]) expect(alert?.['sTextBody']).toContain(m.name);
   });
 
@@ -360,7 +360,7 @@ describe('source outage (acceptance 7, FR-A4a)', () => {
       .toArray();
     expect(stored.map((a) => String(a['eType']))).toEqual(['MONITOR_ERROR', 'RECOVERED']);
     expect(stored[1]).toMatchObject({
-      sSubject: '[payMonitor] RECOVERED – Source DB',
+      sSubject: '[payMonitor] 🟢 Recovered – Source DB',
       sDedupeKey: `sourceError:${outage?.id}:recovered`,
     });
     expect((stored[1]?.['aRecipients'] as { sEmail: string }[]).map((r) => r.sEmail)).toEqual([
@@ -417,7 +417,7 @@ describe('source outage (acceptance 7, FR-A4a)', () => {
     expect(stored).toHaveLength(1);
     expect(stored[0]).toMatchObject({
       eType: 'MONITOR_ERROR',
-      sSubject: '[payMonitor] MONITOR_ERROR – Razorpay webhooks',
+      sSubject: '[payMonitor] 🟣 Error – Razorpay webhooks',
     });
     expect((stored[0]?.['aRecipients'] as { sEmail: string }[]).map((r) => r.sEmail).sort()).toEqual([
       'master@x.test',
@@ -436,7 +436,7 @@ describe('test email (FR-D3)', () => {
     expect(alert).toMatchObject({
       type: 'TEST',
       status: 'PENDING',
-      subject: '[payMonitor] TEST – Razorpay webhooks',
+      subject: '[payMonitor] 🔵 Test – Razorpay webhooks',
       monitorId: monitor.monitorId,
     });
     expect(alert.dedupeKey).toMatch(/^test:/);
